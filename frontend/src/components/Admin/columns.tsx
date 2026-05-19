@@ -9,6 +9,12 @@ export type UserTableData = UserPublic & {
   isCurrentUser: boolean
 }
 
+const roleBadgeVariant: Record<string, "default" | "secondary" | "outline"> = {
+  admin: "default",
+  manager: "secondary",
+  member: "outline",
+}
+
 export const columns: ColumnDef<UserTableData>[] = [
   {
     accessorKey: "full_name",
@@ -39,13 +45,16 @@ export const columns: ColumnDef<UserTableData>[] = [
     ),
   },
   {
-    accessorKey: "is_superuser",
+    accessorKey: "role",
     header: "Role",
-    cell: ({ row }) => (
-      <Badge variant={row.original.is_superuser ? "default" : "secondary"}>
-        {row.original.is_superuser ? "Superuser" : "User"}
-      </Badge>
-    ),
+    cell: ({ row }) => {
+      const role = row.original.role ?? "member"
+      return (
+        <Badge variant={roleBadgeVariant[role] ?? "outline"}>
+          {role}
+        </Badge>
+      )
+    },
   },
   {
     accessorKey: "is_active",
