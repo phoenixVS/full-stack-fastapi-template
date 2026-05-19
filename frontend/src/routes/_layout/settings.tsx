@@ -5,6 +5,7 @@ import DeleteAccount from "@/components/UserSettings/DeleteAccount"
 import UserInformation from "@/components/UserSettings/UserInformation"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import useAuth from "@/hooks/useAuth"
+import type { UserRole } from "@/lib/permissions"
 
 const tabsConfig = [
   { value: "my-profile", title: "My profile", component: UserInformation },
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/_layout/settings")({
 
 function UserSettings() {
   const { user: currentUser } = useAuth()
-  const finalTabs = currentUser?.is_superuser
-    ? tabsConfig.slice(0, 3)
-    : tabsConfig
+  // Admin users cannot delete their own account, so hide the Danger Zone tab
+  const canDeleteAccount = (currentUser?.role as UserRole) !== "admin"
+  const finalTabs = canDeleteAccount ? tabsConfig : tabsConfig.slice(0, 2)
 
   if (!currentUser) {
     return null

@@ -9,6 +9,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import useAuth from "@/hooks/useAuth"
+import { hasPermission } from "@/lib/permissions"
+import type { UserRole } from "@/lib/permissions"
 import DeleteUser from "./DeleteUser"
 import EditUser from "./EditUser"
 
@@ -21,6 +23,10 @@ export const UserActionsMenu = ({ user }: UserActionsMenuProps) => {
   const { user: currentUser } = useAuth()
 
   if (user.id === currentUser?.id) {
+    return null
+  }
+
+  if (!hasPermission(currentUser?.role as UserRole, "update_any_profile")) {
     return null
   }
 
